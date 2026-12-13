@@ -29,14 +29,11 @@ class FlutterDevAntiSpamV2State
     final mutedChannel =
         client.channels[Snowflake(1223112357366988831)] as PartialTextChannel;
 
-    client.onMessageCreate.listen((event) async {
+    Future<void> processMessage(Message message, Member member) async {
       // Ensure we are on FlutterDev.
-      if (event.guild?.id != Snowflake(420324994703163402) ||
-          event.member == null) {
+      if (member.manager.guildId != Snowflake(420324994703163402)) {
         return;
       }
-
-      final message = event.message;
 
       final looksLikeSpam =
           message.attachments.isNotEmpty ||
@@ -52,7 +49,7 @@ class FlutterDevAntiSpamV2State
           : currentUserChannels;
 
       final channels = map.putIfAbsent(message.author.id, () => {});
-      (channels[message.channel.id] ??= {}).add(event.message);
+      (channels[message.channel.id] ??= {}).add(message);
 
       logger.info(
         'User ${message.author.id} sent spam-like messages in ${channels.length} channels.',
@@ -61,7 +58,7 @@ class FlutterDevAntiSpamV2State
       if (channels.length >= 3) {
         try {
           // Add muted role.
-          await event.member!.addRole(Snowflake(1049630968216039434));
+          await member.addRole(Snowflake(1049630968216039434));
 
           // Send warning.
           await mutedChannel.sendMessage(
@@ -83,6 +80,18 @@ class FlutterDevAntiSpamV2State
           );
           // Discard failure, it's probably a permissions issue.
         }
+      }
+    }
+
+    client.onMessageCreate.listen((event) async {
+      if (event.member case final member?) {
+        await processMessage(event.message, await member.get());
+      }
+    });
+
+    client.onMessageUpdate.listen((event) async {
+      if (event.member case final member?) {
+        await processMessage(event.message, await member.get());
       }
     });
   }
