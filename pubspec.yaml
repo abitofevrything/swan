@@ -1,7 +1,7 @@
 name: swan
 description: bring elegance to your flutter discussions
 version: 1.0.0
-repository: https://github.com/clragon/swan
+repository: https://github.com/abitofevrything/swan
 
 environment:
   sdk: ^3.8.0
@@ -19,6 +19,12 @@ dependencies:
   petitparser: ^7.0.0
   recase: ^4.1.0
   timeago: ^3.7.0
+
+dependency_overrides:
+  nyxx:
+    git:
+      url: https://github.com/nyxx-discord/nyxx.git
+
 
 dev_dependencies:
   build_runner: ^2.4.15
