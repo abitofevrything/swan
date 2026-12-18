@@ -36,9 +36,7 @@ class Swan {
   Future<void> run() async {
     final client = await Nyxx.connectGateway(
       configuration.discordToken,
-      GatewayIntents.allUnprivileged |
-          GatewayIntents.messageContent |
-          GatewayIntents.guildMembers,
+      GatewayIntents.allUnprivileged | GatewayIntents.messageContent,
       options: GatewayClientOptions(
         plugins: [
           Logging(),
